@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000"><title>拾星 · 星球收藏室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f4ecdb;font-family:"Microsoft YaHei",system-ui,sans-serif}main{min-height:100svh;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}header,footer{position:relative;z-index:2;margin:0 clamp(20px,4vw,70px);display:flex;align-items:center;justify-content:space-between}header{height:88px;border-bottom:1px solid #292724}.brand{display:flex;align-items:center;gap:13px;font-size:21px;font-weight:650;letter-spacing:3px}.logo{width:37px;height:37px}.brand small{border-left:1px solid #474038;padding-left:15px;color:#968975;font:11px/1.45 'Courier New',monospace;letter-spacing:2px}.audio{background:#13120f;border:1px solid #38342b;color:#d2c7b4;border-radius:22px;padding:8px 14px;font:12px inherit;display:flex;gap:8px;align-items:center;cursor:pointer}.audio svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.5}.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}section{min-height:510px;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 0 30px}.tally{color:#d8b56e;display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:3px}.tally:before,.tally:after{content:"";width:30px;height:1px;background:#615034}output{font:normal clamp(50px,7vh,78px)/1.12 Georgia,serif;letter-spacing:-2px;color:#f6e9ca;font-variant-numeric:tabular-nums}.stage{position:relative;width:min(550px,91vw);height:clamp(240px,38vh,410px);display:grid;place-items:center}.hero{width:min(81%,390px);height:auto;aspect-ratio:1.42;display:grid;place-items:center;cursor:pointer;border:0;background:none;padding:0;animation:float 6s ease-in-out infinite}.hero canvas{width:100%;height:100%;transition:scale .22s}.hero:hover canvas{scale:1.045}.hero:active canvas{scale:.95}@keyframes float{50%{transform:translateY(-6px)}}button:focus-visible{outline:2px solid #eec777;outline-offset:4px}.hint{color:#d5c8ad;font-size:14px;letter-spacing:2px}.hint span{color:#eab75e;padding:0 9px}.sub{color:#897e6c;font-size:12px;letter-spacing:1px;margin:9px 0 0}footer{border-top:1px solid #302d26;padding:22px 0 24px;gap:18px;justify-content:flex-start}.flabel{font-size:15px;letter-spacing:2px}.flabel small{display:block;font:10px monospace;color:#978b76;letter-spacing:1.5px;margin-top:6px}.palette{display:flex;gap:8px}.spec{cursor:pointer;width:56px;height:48px;padding:0;background:#0e0e0d;border:1px solid #292924;border-radius:12px}.spec[aria-pressed=true]{background:#211a0d;border-color:#9e7838}.spec canvas{width:100%;height:100%;object-fit:contain}.pname{margin-left:auto;color:#c4b79e;font-size:13px;letter-spacing:2px}.pname:before{content:"✦";color:#dcb670;margin-right:9px}.pop{position:fixed;z-index:5;pointer-events:none;color:#ffe8a4;font:bold 23px Georgia;animation:pop 1.1s ease-out forwards}@keyframes pop{to{transform:translateY(-74px);opacity:0}}@media(max-width:650px){header{height:70px}footer{flex-wrap:wrap;padding:15px 0 20px;gap:12px}.flabel small{display:none}.palette{order:3;width:100%;justify-content:space-between}.spec{width:14.8%;max-width:68px}.pname{font-size:12px}section{min-height:430px}.brand small{font-size:9px}.stage{height:32vh;min-height:225px}}@media(prefers-reduced-motion:reduce){.hero,.pop{animation:none}}
+.atlas-nav{display:flex;align-items:center;gap:7px}.atlas-nav button{background:#12110e;border:1px solid #393329;color:#efdfbd;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}.atlas-nav button:disabled{opacity:.3;cursor:default}.atlas-nav span{white-space:nowrap;color:#c6b89e;font:13px monospace}.palette{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));flex:1;max-width:640px}.spec{width:100%;max-width:none}.pname{white-space:nowrap}.flabel{white-space:nowrap}@media(max-width:960px){footer{flex-wrap:wrap}.palette{order:4;flex:0 0 100%;max-width:none}.pname{margin-left:auto}}@media(max-width:540px){.palette{grid-template-columns:repeat(5,1fr);gap:5px}.spec{height:36px}.atlas-nav{gap:4px}.flabel{font-size:14px}.pname{letter-spacing:0}}
+#page{background:#15130f;color:#e4d2af;border:1px solid #393329;border-radius:16px;padding:6px;font:12px system-ui;cursor:pointer}
+</style>
+<main><canvas class="sky" aria-hidden="true"></canvas>
+<header><div class="brand"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="10" fill="#eac481"/><ellipse cx="21" cy="21" rx="20" ry="6" transform="rotate(-31 21 21)" fill="none" stroke="#eac481" stroke-width="2"/><circle cx="34" cy="6" r="2" fill="#f6da9f"/></svg>拾星<small>ORBIT<br>COLLECTOR</small></div><button class="audio" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 8h3l4-4v12l-4-4H2z"/><path id="waves" d="m13 8 4 4m0-4-4 4"/></svg><span>音效关</span></button></header>
+<section><div class="tally">已收集星星</div><output aria-live="polite">0</output><div class="stage"><button class="hero" aria-label="点击星球，收集一颗星星"><canvas width="840" height="590"></canvas></button></div><div class="hint"><span>✧</span> 点击星球，收集星光 <span>✧</span></div><p class="sub">每一次点击，都点亮一颗星星</p></section>
+<footer><div class="flabel">星球图鉴<small>200 PLANETS</small></div><div class="atlas-nav"><button id="prev" aria-label="上一页">‹</button><select id="page" aria-label="跳转到星球编号"></select><button id="next" aria-label="下一页">›</button></div><div class="palette" role="group" aria-label="选择星球样式"></div><div class="pname"></div></footer></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const worlds=[
+ ['琥珀环星','#ffce70','#f5a644','#c97937','#ffebaf',1],
+ ['薄荷冰星','#ace5ca','#74b5a7','#568e85','#e1ffe8',2],
+ ['紫雾星','#d4b5ef','#ac8acb','#8366a6','#f2defd',0],
+ ['绯红熔星','#ffae89','#e67669','#b55757','#ffe3b6',3],
+ ['苍蓝海星','#aedaf4','#7caacb','#517da4','#e5faff',1],
+ ['青柠月星','#d4df99','#aaba78','#86955d','#f1f6bf',3]
+];
+const palettes=[
+ ['蜜桃',12],['冰湖',192],['金砂',45],['靛青',225],['翡翠',151],
+ ['蔷薇',337],['月桂',84],['暮紫',277],['赤铜',24],['极光',175]
+];
+const surfaces=['云带','光环','双月','陨坑','晶簇','涡旋','裂谷','浮岛','云海','极冠'];
+for(let n=0;worlds.length<100;n++){
+ const family=Math.floor(n/10),kind=n%10;
+ const [prefix,hue]=palettes[(kind+family)%palettes.length];
+ const tone=(shift,s,l)=>'hsl('+(hue+shift)+' '+s+'% '+l+'%)';
+ worlds.push([prefix+surfaces[kind]+'星',tone(0,68,73),tone(8,58,54),tone(18,48,36),tone(-12,80,87),kind]);
+}
+function rand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function terrain(g,kind,colors,r){
+ const [mid,dark,high]=colors;
+ if(kind===5){
+  for(let j=0;j<5;j++){g.beginPath();for(let k=0;k<=110;k++){
+   const radius=k*1.35,angle=k*.055+j*Math.PI*2/5;
+   const x=-15+Math.cos(angle)*radius,y=8+Math.sin(angle)*radius*.8;
+   if(k===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }g.strokeStyle=colors[j%3];g.lineWidth=11;g.stroke()}return;
+ }
+ if(kind===9){
+  for(const sign of [-1,1]){g.beginPath();g.moveTo(-115,120*sign);for(let x=-115;x<=115;x+=12)g.lineTo(x,sign*(56+r()*25));g.lineTo(115,120*sign);g.fillStyle=high;g.fill()}
+  g.fillStyle=mid;for(let j=0;j<8;j++){g.beginPath();g.ellipse(r()*180-90,r()*82-41,8+r()*17,3,0,0,7);g.fill()}return;
+ }
+ for(let j=0;j<24;j++){
+  const x=r()*228-114,y=r()*228-114,size=7+r()*22;
+  g.fillStyle=colors[j%3];g.beginPath();
+  if(kind===4){g.moveTo(x,y-size);g.lineTo(x+size*.44,y);g.lineTo(x,y+size*.7);g.lineTo(x-size*.44,y);g.closePath();g.fill();g.fillStyle=high;g.beginPath();g.moveTo(x,y-size);g.lineTo(x,y+size*.5);g.lineTo(x-size*.35,y);g.fill()}
+  if(kind===6){g.moveTo(x,y);let px=x,py=y;for(let k=0;k<5;k++){px+=r()*20-8;py+=r()*15;g.lineTo(px,py)}g.strokeStyle=j%3===0?high:dark;g.lineWidth=2+r()*4;g.stroke()}
+  if(kind===7){for(let k=0;k<12;k++){let a=k*Math.PI/6,d=size*(.65+r()*.45);let px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.75;if(k===0)g.moveTo(px,py);else g.lineTo(px,py)}g.closePath();g.fill()}
+  if(kind===8){for(let k=0;k<3;k++){let px=x+k*size*.48,py=y-Math.sin(k*1.6)*size*.22;g.moveTo(px+size*.66,py);g.ellipse(px,py,size*.66,size*.44,0,0,7)}g.fill()}
+ }
+}
+const newPalettes=[
+ ['金沙','#f4d795','#dfb06b','#987449','#fff0bd'],
+ ['珊瑚','#ffab86','#ed826d','#ba5359','#ffe1a7'],
+ ['冰川','#a9dce8','#77bccc','#427e99','#e0f7eb'],
+ ['孔雀','#7bd1c3','#40abae','#327a91','#c3ebcd'],
+ ['月桂','#d4dfa9','#a2bc84','#6d926d','#eff3c5'],
+ ['靛海','#94bbd5','#618cae','#3c5d83','#d2e6eb'],
+ ['丁香','#d2c5e4','#ae9bc4','#7e739c','#f1e4ef'],
+ ['赤陶','#f3ad84','#d78464','#a15651','#ffdaae'],
+ ['琉璃','#94decf','#5cb9bd','#398396','#d6f6da'],
+ ['暖杏','#ffcf99','#e8a875','#bf8066','#ffe9bb']
+];
+const newSurfaces=['流云','潮汐','砂岩','风暴','月海','落陨','群岛','大陆','冰环','霞环'];
+for(let series=0;series<10;series++){
+ for(let pattern=0;pattern<newSurfaces.length;pattern++){
+  const [prefix,...colors]=newPalettes[(series+pattern)%newPalettes.length];
+  worlds.push([prefix+newSurfaces[pattern]+'星',...colors,pattern]);
+ }
+}
+// Each track specifies tilt, major radius, minor radius and the moon's orbital phase.
+const orbitSystems=new Map([
+ [110,{name:'橘珀绕星',surface:'stone',tracks:[[82,149,46,-2.84],[-27,163,41,.18],[26,152,54,2.82]]}],
+ [149,{name:'冰川双极星',surface:1,tracks:[[68,155,38,.25],[109,143,57,-3.02],[-10,169,33,2.87]]}],
+ [159,{name:'孔雀潮环星',surface:6,tracks:[[-36,170,38,-.19],[-21,151,51,2.89],[49,146,38,.33]]}],
+ [169,{name:'月桂弦星',surface:4,tracks:[[-58,150,26,-2.82],[5,171,39,.18],[56,152,52,2.85],[85,137,28,-.31]]}],
+ [179,{name:'靛海环流星',surface:3,tracks:[[-14,175,26,.28],[11,160,40,-2.94],[72,146,51,2.74]]}],
+ [189,{name:'丁香织环星',surface:5,tracks:[[-72,148,33,2.78],[-38,163,37,-.22],[23,156,49,-2.93],[64,139,58,.38]]}]
+]);
+for(const [number,system] of orbitSystems)worlds[number-1][0]=system.name;
+worlds[109].splice(1,4,'#ffa251','#e77c35','#bb5a28','#ffce84');
+function illustratedPlanet(canvas,index){
+ const g=canvas.getContext('2d'),[,light,mid,dark,high,originalPattern]=worlds[index];
+ const system=orbitSystems.get(index+1),pattern=system?.surface??originalPattern;
+ const random=rand(Math.imul(index+1,2654435761)),tau=2*Math.PI;
+ const tilt=random()*.64-.32,ringed=originalPattern>=8,ringHeight=19+random()*13;
+ g.setTransform(canvas.width/420,0,0,canvas.height/295,0,0);
+ g.clearRect(0,0,420,295);g.save();g.translate(210,147);g.rotate(tilt);
+ if(system)g.scale(.90,.90);
+ function oval(x,y,rx,ry,color,angle=0){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,angle,0,tau);g.fill();
+ }
+ function orbit(front){
+  if(system){
+   system.tracks.forEach(([angle,rx,ry,phase],i)=>{
+    g.save();g.rotate(angle*Math.PI/180);
+    g.beginPath();g.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:tau);
+    g.strokeStyle=front?(i%2?mid:high):mid;
+    g.lineWidth=i===0?2.8:2;g.stroke();
+    if(front===(phase>=0)){
+     const x=rx*Math.cos(phase),y=ry*Math.sin(phase),size=4.2+i%3*1.2;
+     oval(x,y,size,size,dark);oval(x-.6,y-.8,size*.84,size*.84,light);
+     oval(x-size*.36,y-size*.42,size*.25,size*.21,high);
+    }
+    g.restore();
+   });
+   return;
+  }
+  for(const [width,color] of [[8,dark],[5,light],[1.4,high]]){
+   g.beginPath();g.ellipse(0,0,151,ringHeight,0,front?0:Math.PI,front?Math.PI:tau);
+   g.lineWidth=width;g.strokeStyle=color;g.stroke();
+  }
+ }
+ // Cloud belts follow the curvature of the sphere. Thin strata use the same contour on both edges.
+ function belt(y,width,color,ripple){
+  const phase=random()*tau,bow=9+random()*17;
+  const ridge=x=>y+bow*(1-(x/110)**2)+ripple*Math.sin(x/32+phase)+ripple*.32*Math.sin(x/14-phase);
+  g.beginPath();
+  for(let x=-120;x<=120;x+=4){if(x===-120)g.moveTo(x,ridge(x));else g.lineTo(x,ridge(x))}
+  for(let x=120;x>=-120;x-=4)g.lineTo(x,ridge(x)+width*(.9+.22*Math.cos(x/45+phase)));
+  g.closePath();g.fillStyle=color;g.fill();
+ }
+ function land(x,y,size,color){
+  const points=[],stretch=.55+random()*.43;
+  for(let j=0;j<20;j++){const angle=j*tau/20,r=size*(.58+random()*.48);
+   points.push([x+Math.cos(angle)*r,y+Math.sin(angle)*r*stretch])}
+  const last=points.at(-1);g.beginPath();g.moveTo((points[0][0]+last[0])/2,(points[0][1]+last[1])/2);
+  points.forEach(([px,py],j)=>{const next=points[(j+1)%points.length];g.quadraticCurveTo(px,py,(px+next[0])/2,(py+next[1])/2)});
+  g.closePath();g.fillStyle=color;g.fill();
+ }
+ if(ringed)orbit(false);
+ oval(0,0,105,105,light);g.save();g.clip();
+ if(pattern==='stone'){
+  for(let row=0;row<5;row++)for(let col=0;col<4;col++){
+   const x=-91+col*54+random()*19,y=-99+row*45+random()*16;
+   land(x,y,13+random()*18,(row+col)%4===0?high:mid);
+   if((row+col)%3===0)land(x+4,y+3,9+random()*6,dark);
+  }
+ }else if(pattern<4||pattern>=8){
+  const narrow=pattern===2,step=narrow?13:pattern===1?23:31;
+  for(let y=-130,j=0;y<120;y+=step,j++){
+   belt(y,step*(.34+random()*.45),[mid,high,mid,dark][j%4],pattern===1?9:narrow?2:5);
+  }
+  if(pattern===3){const x=random()*60-30,y=random()*34;oval(x,y,36,11,dark);oval(x-3,y-2,25,7,mid);oval(x-5,y-3,13,3,high)}
+ }else if(pattern<=5){
+  const broad=pattern===4,n=broad?12:40;
+  for(let j=0;j<n;j++){
+   const x=random()*214-107,y=random()*214-107,s=broad?8+random()*16:2+random()*8;
+   const stretch=1-Math.min(1,Math.abs(x)/108)*.37;
+   oval(x,y,s*stretch,s,high);oval(x,y-1,s*.91*stretch,s*.93,mid);
+   oval(x-s*.14,y-s*.20,s*.67*stretch,s*.61,dark);
+  }
+ }else{
+  g.fillStyle=mid;g.fillRect(-106,-106,212,212);
+  const islands=pattern===6,amount=islands?26:9;
+  for(let j=0;j<amount;j++){
+   const x=random()*215-108,y=random()*215-108,s=islands?8+random()*24:24+random()*57;
+   land(x,y,s,j%3===0?dark:light);
+  }
+  for(const y of [-105,84])belt(y,13,high,4);
+ }
+ // A single crescent shadow and two highlights match the first hundred illustrations.
+ g.fillStyle='#49344930';g.beginPath();g.arc(0,0,105,0,tau);g.arc(-19,-19,110,0,tau,true);g.fill('evenodd');
+ for(let j=0;j<240;j++){g.fillStyle=j%2?'#fff4ca24':'#7d49221b';g.fillRect(random()*210-105,random()*210-105,1.4,1.4)}
+ oval(-42,-73,18,5.5,high,-.38);oval(-65,-56,4,4,high);
+ g.restore();if(ringed)orbit(true);g.restore();
+}
+const cometHues=new Map([[35,8],[38,193],[39,268],[69,156],[72,40],
+ [84,327],[113,222],[135,89],[148,22],[200,293]]);
+const cometNumbers=new Set(cometHues.keys());
+for(const number of cometNumbers){
+ const world=worlds[number-1];
+ world[0]=world[0].replace(/星$/,'彗星');
+}
+const referenceNames=new Map([
+ [121,'蜜砂层岩星'],[122,'赤霞熔纹星'],[123,'靛蓝夜潮星'],[124,'珊瑚大陆星'],
+ [129,'翡翠白环星'],[130,'银紫陨环星'],[139,'深海斜环星'],[140,'杏糖环带星']
+]);
+for(const [number,name] of referenceNames)worlds[number-1][0]=name;
+
+function referenceIllustration(canvas,number){
+ const g=canvas.getContext('2d'),tau=Math.PI*2;
+ g.setTransform(canvas.width/420,0,0,canvas.height/295,0,0);
+ g.clearRect(0,0,420,295);g.save();
+ function shape(d,color){g.fillStyle=color;g.fill(new Path2D(d))}
+ function oval(x,y,rx,ry,color,angle=0){
+  g.beginPath();g.ellipse(x,y,rx,ry,angle,0,tau);g.fillStyle=color;g.fill();
+ }
+ if(cometNumbers.has(number)){
+  const hue=cometHues.get(number);
+  const tone=(saturation,lightness)=>'hsl('+hue+' '+saturation+'% '+lightness+'%)';
+  const edge=tone(70,55),glow=tone(88,77),inner=tone(80,66),rock=tone(63,54);
+  const shade=tone(46,37),rim=tone(74,69),pit=tone(40,33),dust=tone(80,68);
+  g.translate(120,183);g.rotate(-.33);
+  function nucleus(x,y,size,stretch=1){
+   g.save();g.translate(x,y);g.scale(size*stretch,size);
+   shape('M-38 -6 Q-37 -30 -19 -36 Q3 -46 21 -31 L34 -19 Q43 -1 32 18 Q24 36 2 39 Q-22 40 -33 24 Q-43 12 -38 -6Z',shade);
+   shape('M-36 -7 Q-35 -29 -16 -34 Q8 -41 25 -23 Q37 -11 30 9 Q22 26 5 30 Q-15 35 -30 20 Q-39 9 -36 -7Z',rock);
+   for(const [px,py,s] of [[-18,-13,8],[11,-17,5],[-4,10,7],[21,7,3]]){
+    oval(px,py,s,s*.79,rim,-.42);oval(px+1,py-1,s*.76,s*.58,pit,-.42);
+   }
+   g.restore();
+  }
+  function debris(x,y,size){
+   g.save();g.translate(x,y);g.scale(size,size);
+   shape('M-7 -2 L-1 -7 7 -4 5 4 -3 7Z',dust);
+   shape('M-7 -2 L-1 -7 7 -4 -2 -1Z',glow);g.restore();
+  }
+  switch(number){
+   case 35: // A blunt, compact nucleus under a broad three-pronged flame.
+    shape('M-33 17 Q-58 -38 8 -47 Q62 -47 126 -97 Q109 -62 76 -44 Q119 -48 200 -83 Q164 -37 106 -15 L139 -17 Q102 7 61 14 L83 24 Q12 43 -33 17Z',edge);
+    shape('M-16 -22 Q56 -30 101 -72 L75 -40 Q120 -45 168 -65 Q126 -28 72 -18 L95 -17 Q46 3 6 9Z',glow);
+    shape('M-6 2 Q78 -8 114 -33 Q79 5 9 20Z',inner);
+    debris(148,-79,.8);nucleus(0,0,1.06);break;
+   case 38: // Two long, separated, needle-like tails.
+    shape('M-8 -26 Q52 -31 237 -68 Q139 -30 41 -7 L8 8Z',edge);
+    shape('M1 -19 Q87 -34 208 -61 Q95 -25 19 -8Z',glow);
+    shape('M1 1 Q87 3 221 -13 Q126 15 21 24Z',inner);
+    debris(156,9,.6);nucleus(0,0,.87,1.18);break;
+   case 39: // An arched dust tail turns back over the nucleus.
+    shape('M-15 -12 C42 -124 149 -129 203 -39 C155 -88 104 -71 77 -33 Q41 19 0 27Z',edge);
+    shape('M5 -17 C67 -111 148 -109 187 -61 C132 -92 86 -65 60 -28 Q29 6 7 8Z',glow);
+    shape('M16 11 Q67 -12 88 -41 Q73 -4 31 21Z',inner);
+    debris(200,-51,.72);nucleus(0,5,1);break;
+   case 69: // A broad fan of separate tapered rays.
+    for(const [angle,length,color] of [[-.64,127,edge],[-.39,172,inner],[-.15,206,glow],[.12,184,inner],[.36,142,edge]]){
+     g.save();g.rotate(angle);shape('M-7 -11 Q73 -18 '+length+' -3 Q82 12 2 15Z',color);g.restore();
+    }
+    debris(144,41,.82);nucleus(0,0,.96);break;
+   case 72: // A split, two-nucleus comet, each with its own short flame.
+    shape('M-10 -19 Q43 -51 173 -61 Q119 -42 77 -20 L111 -24 Q79 -5 11 4Z',edge);
+    shape('M1 -20 Q62 -45 151 -58 Q86 -34 30 -12Z',glow);
+    shape('M27 29 Q93 8 178 10 Q133 23 100 40 L122 37 Q76 59 32 52Z',inner);
+    debris(84,9,.6);nucleus(0,-8,.95);nucleus(48,40,.54);break;
+   case 84: // Two broad ribbons weave around a visible opening.
+    shape('M-9 -17 C46 -88 88 -68 128 -32 Q160 1 206 -30 Q173 17 123 -9 C80 -34 62 -65 13 12Z',edge);
+    shape('M-5 -6 C41 42 70 14 107 -34 Q164 -102 215 -64 Q161 -76 126 -24 C70 54 34 54 -5 17Z',glow);
+    shape('M5 6 C43 37 70 19 106 -22 Q53 60 7 26Z',inner);
+    debris(183,-43,.62);nucleus(0,0,.9);break;
+   case 113: // A narrow jet broken into fast parallel streaks.
+    shape('M-18 -24 Q42 -30 117 -23 L82 -11 189 -16 145 -3 224 -5 158 9 69 16 99 19 Q39 35 -13 26Z',edge);
+    shape('M4 -13 L176 -30 115 -16 50 -6Z M26 3 L180 -8 103 9Z',glow);
+    shape('M69 27 L158 18 131 29Z M138 -37 L209 -46 163 -33Z',inner);
+    debris(214,-23,.56);nucleus(0,0,.86,1.37);break;
+   case 135: // A fragment train with gaps of black sky between the rocks.
+    shape('M-6 -18 Q23 -27 69 -30 Q35 -6 0 11Z',edge);
+    shape('M55 -22 L118 -57 84 -21Z M115 -44 L180 -76 137 -46Z',glow);
+    shape('M90 6 L143 -4 110 12Z',inner);
+    nucleus(0,0,.96);nucleus(65,-17,.48);nucleus(108,7,.32);
+    debris(126,-42,1.12);debris(156,-23,.73);debris(182,-49,.55);break;
+   case 148: // A sharply kinked, lightning-shaped tail.
+    shape('M-12 -24 L116 -70 87 -38 183 -67 148 -35 225 -53 123 -1 146 -27 54 15 72 -8 4 27Z',edge);
+    shape('M4 -17 L92 -54 69 -23 155 -52 119 -22 159 -32 86 2 96 -16 15 14Z',glow);
+    shape('M73 23 L119 5 107 18 141 8 91 33Z',inner);
+    debris(182,-13,.71);nucleus(0,0,.96,1.1);break;
+   case 200: // A curled tail spirals around an open center.
+    shape('M-14 -9 C20 -97 147 -117 177 -51 C202 9 127 37 107 -2 C92 -33 130 -49 145 -29 C126 -42 111 -17 128 -8 C156 7 176 -35 148 -56 C110 -87 52 -46 36 -3 Q24 28 -7 31Z',edge);
+    shape('M0 -19 C42 -88 142 -101 167 -51 C128 -103 54 -54 31 -12 Q15 9 2 13Z',glow);
+    shape('M113 1 Q148 21 169 -12 Q154 31 122 16Z',inner);
+    debris(189,-20,.75);nucleus(0,0,.88);break;
+  }
+  g.restore();return;
+ }
+ g.translate(210,147);
+ const rings={
+  129:[-.45,142,19,'#d8ebec',9],130:[-.38,160,23,'#c5bed8',6],
+  139:[-.78,149,44,'#186485',12],140:[-.38,151,36,'#eb8b41',9]
+ };
+ const ring=rings[number];
+ function arc(front){
+  const [angle,rx,ry,color,width]=ring;g.save();g.rotate(angle);
+  g.beginPath();g.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:tau);
+  g.strokeStyle=color;g.lineWidth=width;g.stroke();g.restore();
+ }
+ if(ring)arc(false);
+ const bases={121:'#f0d39a',122:'#f7995c',123:'#295773',124:'#28243e',129:'#6fa394',130:'#d0cedd',139:'#57afbf',140:'#ffda9e'};
+ oval(0,0,104,104,bases[number]);g.save();g.clip();
+ switch(number){
+ case 121:
+  g.rotate(-.24);
+  shape('M-120 -58 Q-72 -84 -31 -59 T58 -64 L119 -62 119 -44 Q75 -53 38 -36 T-42 -42 Q-78 -57 -120 -37Z','#bb9159');
+  shape('M-116 -25 Q-66 -40 -27 -21 T65 -23 Q104 -33 116 -19 L116 -6 Q61 -12 31 7 T-49 -2 Q-83 -13 -116 2Z','#fff0be');
+  shape('M-115 15 Q-59 4 -22 24 T55 23 Q91 7 115 11 L115 22 Q69 22 45 40 T-32 36 Q-70 17 -115 34Z','#a78351');
+  shape('M-117 70 Q-65 44 -18 65 T76 61 L114 55 114 76 Q71 75 44 89 T-40 83 Q-80 68 -117 89Z','#c79c61');
+  for(const [x,y,s] of [[-54,-50,6],[47,-16,5],[32,48,8],[-71,17,3]])oval(x,y,s,s*.56,'#b69058');
+  break;
+ case 122:
+  shape('M-113 -47 Q-87 -70 -55 -48 T-6 -47 Q14 -59 38 -42 T108 -39 L115 -12 Q71 -2 49 -15 T7 -7 Q-21 3 -47 -16 T-110 -13Z','#ffb16e');
+  shape('M-120 -16 Q-99 -39 -72 -11 T-21 0 Q-4 -19 22 7 T74 14 Q96 5 114 16 L114 55 Q82 68 50 47 T-4 42 Q-32 54 -56 31 T-116 24Z','#dc6557');
+  shape('M-111 22 Q-84 7 -60 35 T-11 48 Q7 35 34 57 T86 59 L115 78 115 115 -115 115Z','#a34852');
+  shape('M-111 68 Q-59 54 -24 76 T48 83 Q81 73 108 96 L108 115 -108 115Z','#f28850');
+  break;
+ case 123:
+  shape('M-115 -51 Q-45 -7 31 -24 T115 -59 L115 -26 Q64 7 6 4 T-115 -22Z','#45849e');
+  shape('M-115 -8 Q-54 35 21 22 T114 -14 L114 16 Q58 54 -12 51 T-115 25Z','#18394f');
+  shape('M-111 43 Q-34 82 38 62 T110 29 L113 56 Q61 95 -4 92 T-111 65Z','#5796a8');
+  for(const [x,y,s] of [[-55,-59,5],[52,-58,12],[-28,19,8],[65,38,11],[-68,-4,4],[19,-38,4]])oval(x,y,s,s,'#b9e5df');
+  break;
+ case 124:case 129:
+  const continent=number===124?'#fa987f':'#b4d7a7';
+  shape('M-102 -84 L-68 -83 -59 -68 -44 -69 -35 -57 -47 -46 -43 -31 -58 -26 -69 -32 -78 -20 -72 -6 -82 3 -99 -4 -112 -29Z M-61 12 L-42 4 -32 11 -19 13 -11 30 -20 46 -30 48 -34 65 -49 83 -51 63 -59 49 -57 29Z',continent);
+  shape('M-23 -93 L-1 -85 12 -91 19 -76 36 -80 45 -67 62 -75 83 -66 108 -71 111 -26 88 -14 69 -16 62 -2 47 -8 36 -26 28 -20 26 -2 13 8 10 34 -6 56 -20 33 -25 10 -39 -8 -30 -27 -15 -31 -13 -46 -27 -49 -37 -62 -20 -70Z M62 50 L79 42 92 49 106 47 108 70 83 73 68 66Z',continent);
+  oval(-58,-44,5,3,bases[number]);oval(43,-51,8,4,bases[number]);
+  break;
+ case 130:
+  for(const [x,y,s] of [[-58,-72,17],[12,-64,25],[63,-36,13],[-34,-16,18],[8,14,11],[58,30,24],[-71,43,21],[-13,76,18],[81,72,9],[-12,-44,5]]){
+   oval(x,y,s,s*.85,'#a39eb4',.3);oval(x-2,y-3,s*.73,s*.55,'#8b879f',.3);
+  }break;
+ case 139:
+  shape('M-110 11 Q-45 45 18 25 T110 -31 L110 112 -110 112Z','#297f9a');
+  shape('M-110 58 Q-46 87 23 58 T112 -5 L110 112 -110 112Z','#195676');
+  oval(-37,-43,22,22,'#347f9e');oval(20,-16,9,9,'#f0bb77');break;
+ case 140:
+  g.rotate(-.13);
+  for(const [y,h,color] of [[-72,15,'#eca658'],[-28,17,'#fff0c5'],[4,10,'#e9a25d'],[47,23,'#f6b771'],[85,8,'#d98d4b']]){
+   shape('M-120 '+y+' q63 -14 118 0 t122 0 v'+h+' q-57 11 -120 -1 t-120 1Z',color);
+  }
+  for(const [x,y,s] of [[-48,-43,8],[38,-39,6],[18,28,5],[65,64,8]])oval(x,y,s,s*.7,'#d29a60');
+ }
+ g.restore();if(ring)arc(true);g.restore();
+}
+function planet(c,i){
+ if(cometNumbers.has(i+1)||referenceNames.has(i+1)){referenceIllustration(c,i+1);return}
+ if(i>=100){illustratedPlanet(c,i);return}
+ const g=c.getContext('2d'),[,light,mid,dark,high,kind]=worlds[i],r=rand(72+i*91);
+ g.setTransform(c.width/420,0,0,c.height/295,0,0);g.clearRect(0,0,420,295);g.save();g.translate(210,147);g.rotate(i<6?-.25:(r()-.5)*.8);
+ if(i>=6 && kind===2){for(const [x,y,size] of [[-130,-40,16],[127,37,10]]){g.beginPath();g.arc(x,y,size,0,7);g.fillStyle=mid;g.fill();g.beginPath();g.arc(x-4,y-4,size*.55,0,7);g.fillStyle=high;g.fill()}}
+ function ring(front){g.beginPath();g.ellipse(0,0,177,31,0,front?0:Math.PI,front?Math.PI:2*Math.PI);g.strokeStyle=dark;g.lineWidth=12;g.stroke();g.strokeStyle=light;g.lineWidth=8;g.stroke();g.strokeStyle=high;g.lineWidth=2;g.stroke()}
+ if(kind===1||kind===2)ring(false);
+ g.beginPath();g.arc(0,0,105,0,2*Math.PI);g.fillStyle=light;g.fill();g.save();g.clip();
+ if(kind===3){for(let j=0;j<25;j++){let x=r()*220-110,y=r()*220-110,a=r()*16+3;g.fillStyle=mid;g.beginPath();g.ellipse(x,y,a,a*.78,-.4,0,7);g.fill();g.fillStyle=dark;g.beginPath();g.ellipse(x,y-2,a*.72,a*.46,-.4,0,7);g.fill()}}
+ else if(kind>=4)terrain(g,kind,[mid,dark,high],r);
+ else{for(let j=0;j<9;j++){let y=-117+j*29+r()*9;g.fillStyle=[mid,high,mid,dark][j%4];g.beginPath();g.moveTo(-120,y);g.bezierCurveTo(-50,y+29,-8,y-22,35,y-7);g.bezierCurveTo(63,y+4,94,y+7,121,y-12);g.lineTo(121,y+6);g.bezierCurveTo(70,y+31,43,y+1,6,y+7);g.bezierCurveTo(-37,y+17,-80,y+34,-120,y+16);g.fill()}}
+ g.fillStyle='#59371628';g.beginPath();g.arc(0,0,105,0,Math.PI*2);g.arc(-19,-19,110,0,2*Math.PI,true);g.fill('evenodd');
+ for(let j=0;j<1100;j++){g.fillStyle=r()<.5?'#fff4ca24':'#7d49221b';g.fillRect(r()*210-105,r()*210-105,1.3,1.3)}
+ g.fillStyle=high;g.beginPath();g.ellipse(-42,-73,20,6,-.35,0,7);g.fill();g.beginPath();g.arc(-67,-56,4,0,7);g.fill();g.restore();
+ if(kind===1||kind===2)ring(true);g.restore();
+}
+let chosen=0,count=0;try{let saved=Number(localStorage.getItem('orbit-stars-v1'));if(Number.isSafeInteger(saved)&&saved>0)count=saved}catch{}
+const out=$('output'),hero=$('.hero'),sky=$('.sky'),ctx=sky.getContext('2d'),choices=[],flights=[];
+const pageSize=10,totalPages=Math.ceil(worlds.length/pageSize);
+let pageIndex=0;
+for(let p=0;p<totalPages;p++){
+ const option=document.createElement('option');option.value=p;option.textContent=(p*pageSize+1)+'–'+Math.min(worlds.length,(p+1)*pageSize);$('#page').append(option)
+}
+$('#page').onchange=e=>showPage(Number(e.target.value));
+function showPage(page){
+ pageIndex=page;
+ choices.forEach((button,i)=>button.hidden=Math.floor(i/pageSize)!==page);
+ $('#page').value=page;
+ $('#prev').disabled=page===0;$('#next').disabled=page===totalPages-1;
+}
+$('#prev').onclick=()=>showPage(pageIndex-1);$('#next').onclick=()=>showPage(pageIndex+1);
+out.value=count.toLocaleString();function choose(i){chosen=i;planet($('.hero canvas'),i);$('.pname').textContent=worlds[i][0];choices.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));showPage(Math.floor(i/pageSize))}
+worlds.forEach(([name],i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.className='spec';b.title=name;b.setAttribute('aria-label',name);c.width=210;c.height=148;planet(c,i);b.append(c);$('.palette').append(b);choices.push(b);b.onclick=()=>choose(i)});choose(109);
+let w,h,base,stars=[],raf=0,muted=true,audio;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function speck(x,y,size,alpha,cross){ctx.globalAlpha=alpha;ctx.fillStyle='#ffda8d';ctx.beginPath();if(cross){ctx.moveTo(x,y-size);ctx.quadraticCurveTo(x,y-1,x+size*.78,y);ctx.quadraticCurveTo(x+1,y,x,y+size);ctx.quadraticCurveTo(x,y+1,x-size*.78,y);ctx.quadraticCurveTo(x-1,y,x,y-size)}else ctx.arc(x,y,size,0,7);ctx.fill();ctx.globalAlpha=1}
+// Mix the collection number before drawing coordinates so consecutive stars do not form stripes.
+function starRandom(id){
+ let z=(id+1)>>>0;
+ z=Math.imul(z^(z>>>16),0x21f0aaad);
+ z=Math.imul(z^(z>>>15),0x735a2d97);
+ return rand((z^(z>>>15))>>>0);
+}
+const clouds=[[.17,.44,.14,.25],[.48,.19,.18,.12],[.77,.55,.21,.22],[.34,.81,.11,.15]];
+function skyPoint(r){
+ if(r()<.55)return [r(),r()];
+ const [cx,cy,sx,sy]=clouds[Math.floor(r()*clouds.length)];
+ for(;;){
+  const x=cx+(r()+r()+r()-1.5)*sx,y=cy+(r()+r()+r()-1.5)*sy;
+  if(x>=0&&x<=1&&y>=0&&y<=1)return [x,y];
+ }
+}
+let skyTop,skyDepth;
+function spot(id){
+ const r=starRandom(id),[x,y]=skyPoint(r),glint=r()<.46;
+ return {id,x:.015+.97*x,y,size:glint?1.5+3.5*r()**2:.7+1.4*r(),alpha:.48+.52*r(),glint};
+}
+function paintStar(s){speck(s.x*w,skyTop+s.y*skyDepth,s.size,s.alpha,s.glint)}
+function resize(){
+ w=sky.clientWidth;h=sky.clientHeight;
+ const origin=sky.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect();
+ skyTop=Math.max(8,$('header').getBoundingClientRect().bottom-origin.top+6);
+ skyDepth=Math.max(1,stage.top+stage.height*.5-origin.top-skyTop-18);
+ const d=Math.min(devicePixelRatio,2);sky.width=w*d;sky.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+ base=document.createElement('canvas');base.width=sky.width;base.height=sky.height;ctx.clearRect(0,0,w,h);
+ const r=rand(8282),skyBottom=$('footer').getBoundingClientRect().top-origin.top;
+ for(let j=0;j<Math.min(w/3.4,360);j++){
+  const [x,y]=skyPoint(r),glint=r()<.055;
+  speck(x*w,skyTop+y*(skyBottom-skyTop),glint?2+r()*3:.35+r()**2*1.2,.18+r()*.6,glint);
+ }
+ base.getContext('2d').drawImage(sky,0,0);
+ const airborne=new Set(flights.map(f=>f.end.id));stars=[];
+ for(let id=Math.max(0,count-1800);id<count;id++)if(!airborne.has(id))stars.push(spot(id));
+ schedule();
+}
+function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
+function launch(box,origin,end,img){
+ const r=Math.random,startX=(box.left-origin.left+box.width*(.44+.12*r()))/w;
+ const startY=(box.top-origin.top+box.height*(.46+.08*r())-skyTop)/skyDepth;
+ const sway=Math.min(.24,145/w),side=(r()<.5?-1:1)*sway;
+ // Control points are in sky coordinates so a resize carries the entire flight with it.
+ const boundX=x=>Math.max(.012,Math.min(.988,x));
+ return {t:performance.now(),duration:880+900*r()+220*Math.abs(end.x-startX),end,img,
+  startX,startY,ax:boundX(startX+side*(.28+.72*r())),ay:startY-.12-.38*r(),
+  bx:boundX(end.x+(r()-.5)*2*sway),by:Math.max(.005,end.y+(r()-.54)*.46),
+  turn:(r()-.5)*1.3,scale:52+24*r()};
+}
+function flightPoint(f,u){
+ const v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u;
+ return [(a*f.startX+b*f.ax+c*f.bx+d*f.end.x)*w,
+  skyTop+(a*f.startY+b*f.ay+c*f.by+d*f.end.y)*skyDepth];
+}
+function draw(t){
+ raf=0;ctx.clearRect(0,0,w,h);ctx.drawImage(base,0,0,w,h);
+ for(const star of stars)paintStar(star);
+ for(let j=flights.length-1;j>=0;j--){
+  const f=flights[j],p=Math.max(0,Math.min(1,(t-f.t)/f.duration));
+  if(p===1){
+   if(f.end.id>=count-1800){stars.push(f.end);paintStar(f.end)}
+   flights.splice(j,1);continue;
+  }
+  const u=1-(1-p)**1.45,[x,y]=flightPoint(f,u);
+  for(let a=1;a<=6;a++){
+   const past=Math.max(0,p-a*14/f.duration),[tx,ty]=flightPoint(f,1-(1-past)**1.45);
+   speck(tx,ty,1.9-a*.18,(.72-a*.075)*Math.min(1,p*15),a===2);
+  }
+  const size=f.scale*(1-p)+4;
+  ctx.save();ctx.translate(x,y);ctx.rotate(f.turn*u);
+  ctx.drawImage(f.img,-size/2,-size*.35,size,size*.7);ctx.restore();
+  if(p>.78)speck(x,y,f.end.size,(p-.78)/.22*f.end.alpha,f.end.glint);
+ }
+ if(flights.length)schedule();
+}
+hero.onclick=()=>{const box=hero.getBoundingClientRect(),origin=sky.getBoundingClientRect(),end=spot(count++);out.value=count.toLocaleString();try{localStorage.setItem('orbit-stars-v1',count)}catch{}
+ const pop=document.createElement('b');pop.className='pop';pop.textContent='🪐 +1';pop.style.left=(box.left+box.width*.58+Math.random()*22)+'px';pop.style.top=(box.top+box.height*.28)+'px';document.body.append(pop);setTimeout(()=>pop.remove(),1100);
+ if(count>1800)stars=stars.filter(s=>s.id>=count-1800);
+ if(reduced.matches)stars.push(end);else flights.push(launch(box,origin,end,choices[chosen].firstChild));schedule();
+ if(!muted&&audio){const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;osc.type='sine';osc.frequency.value=[523,659,784,988][count%4];gain.gain.setValueAtTime(.07,t);gain.gain.exponentialRampToValueAtTime(.001,t+.55);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(t+.56)}
+ choose((chosen+1+Math.floor(Math.random()*(worlds.length-1)))%worlds.length)};
+$('.audio').onclick=async()=>{if(muted){try{audio??=new AudioContext();await audio.resume()}catch{return}}muted=!muted;$('.audio span').textContent=muted?'音效关':'音效开';$('.audio').setAttribute('aria-pressed',String(!muted));$('#waves').setAttribute('d',muted?'m13 8 4 4m0-4-4 4':'M12 7q3 3 0 6m2-9q6 6 0 12')};
+new ResizeObserver(resize).observe($('main'));resize();
+</script></html>
