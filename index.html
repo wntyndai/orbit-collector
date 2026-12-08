@@ -12,10 +12,16 @@
   user-select: none;
 }
 </style>
+<style>
+.palette{display:flex;gap:8px;flex:1;max-width:640px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#8a6b3d #12110e;padding:4px 3px 8px}
+.spec{flex:0 0 56px;width:56px;scroll-snap-align:center}
+@media(max-width:960px){.palette{order:4;flex:0 0 100%;max-width:none}}
+@media(max-width:540px){.palette{gap:6px}.spec{flex-basis:54px;width:54px;height:42px}}
+</style>
 <main><canvas class="sky" aria-hidden="true"></canvas>
 <header><div class="brand"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="10" fill="#eac481"/><ellipse cx="21" cy="21" rx="20" ry="6" transform="rotate(-31 21 21)" fill="none" stroke="#eac481" stroke-width="2"/><circle cx="34" cy="6" r="2" fill="#f6da9f"/></svg>拾星<small>ORBIT<br>COLLECTOR</small></div><button class="audio" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 8h3l4-4v12l-4-4H2z"/><path id="waves" d="m13 8 4 4m0-4-4 4"/></svg><span>音效关</span></button></header>
 <section><div class="tally">已收集星星</div><output aria-live="polite">0</output><div class="stage"><button class="hero" aria-label="点击星球，收集一颗星星"><canvas width="840" height="590"></canvas></button></div><div class="hint"><span>✧</span> 点击星球，收集星光 <span>✧</span></div><p class="sub">每一次点击，都点亮一颗星星</p></section>
-<footer><div class="flabel">星球图鉴<small>200 PLANETS</small></div><div class="atlas-nav"><button id="prev" aria-label="上一页">‹</button><select id="page" aria-label="跳转到星球编号"></select><button id="next" aria-label="下一页">›</button></div><div class="palette" role="group" aria-label="选择星球样式"></div><div class="pname"></div></footer></main>
+<footer><div class="flabel">星球图鉴<small>左右滑动选择</small></div><div class="atlas-nav"><button id="prev" aria-label="向左选择">‹</button><span id="page" aria-live="polite">1 / 20</span><button id="next" aria-label="向右选择">›</button></div><div class="palette" role="group" aria-label="左右滑动选择星球"></div><div class="pname"></div></footer></main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -352,15 +358,12 @@ let chosen=0,count=0;try{let saved=Number(localStorage.getItem('orbit-stars-v1')
 const out=$('output'),hero=$('.hero'),sky=$('.sky'),ctx=sky.getContext('2d'),choices=[],flights=[];
 const pageSize=10,totalPages=Math.ceil(worlds.length/pageSize);
 let pageIndex=0;
-for(let p=0;p<totalPages;p++){
- const option=document.createElement('option');option.value=p;option.textContent=(p*pageSize+1)+'–'+Math.min(worlds.length,(p+1)*pageSize);$('#page').append(option)
-}
-$('#page').onchange=e=>showPage(Number(e.target.value));
 function showPage(page){
- pageIndex=page;
- choices.forEach((button,i)=>button.hidden=Math.floor(i/pageSize)!==page);
- $('#page').value=page;
- $('#prev').disabled=page===0;$('#next').disabled=page===totalPages-1;
+ pageIndex=Math.max(0,Math.min(totalPages-1,page));
+ $('#page').textContent=(pageIndex+1)+' / '+totalPages;
+ $('#prev').disabled=pageIndex===0;$('#next').disabled=pageIndex===totalPages-1;
+ const target=choices[pageIndex*pageSize];
+ if(target)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
 }
 $('#prev').onclick=()=>showPage(pageIndex-1);$('#next').onclick=()=>showPage(pageIndex+1);
 out.value=count.toLocaleString();function choose(i){chosen=i;planet($('.hero canvas'),i);$('.pname').textContent=worlds[i][0];choices.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));showPage(Math.floor(i/pageSize))}
