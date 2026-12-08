@@ -24,11 +24,26 @@ footer{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto}
  .pname{justify-self:end}
 }
 @media(max-width:540px){.palette{gap:6px}.spec{flex-basis:54px;width:54px;height:42px}}
+.recall{background:none;border:0;color:#b6a487;font:inherit;cursor:pointer;padding:6px}
+#memory{background:#14120f;color:#efdfc1;border:1px solid #5c4d33;border-radius:18px;text-align:center;padding:22px;width:min(310px,88vw)}
+#memory::backdrop{background:#0009}#memory canvas{display:block;width:165px;max-width:100%;margin:0 auto 4px}#memory h2{margin:0;font-size:20px}#memory p{margin:8px 0 0;font-size:14px;color:#c6b79c}
+#note{max-width:min(440px,90vw);margin:0;color:#ead7ad;font:15px/1.6 Georgia,"Microsoft YaHei",serif}
+#note small{display:block;color:#b59660;font:12px/1.5 system-ui;letter-spacing:1px}
+section:has(#note:not([hidden])) .hint{display:none}
+#patterns{box-sizing:border-box;width:min(350px,90vw);max-height:85vh;border:1px solid #5c4d33;border-radius:18px;padding:22px;background:#14120f;color:#efdfc1;text-align:center}
+#patterns::backdrop{background:#000a}#patterns h2{font-size:20px;margin:0 0 12px}
+#patterns canvas{display:block;width:100%;height:auto;background:#080806;border-radius:10px;margin-bottom:12px}
+#patterns input,#patterns select,#patterns button{font:inherit;color:inherit;background:#252118;border:1px solid #594b37;border-radius:9px;padding:7px 10px}
+#patterns input,#patterns select{width:100%;margin-bottom:12px}#patterns button{cursor:pointer}#patterns label{display:block;font-size:14px;margin:8px 0}
 </style>
 <main><canvas class="sky" aria-hidden="true"></canvas>
 <header><div class="brand"><svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="10" fill="#eac481"/><ellipse cx="21" cy="21" rx="20" ry="6" transform="rotate(-31 21 21)" fill="none" stroke="#eac481" stroke-width="2"/><circle cx="34" cy="6" r="2" fill="#f6da9f"/></svg>拾星<small>ORBIT<br>COLLECTOR</small></div><button class="audio" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 8h3l4-4v12l-4-4H2z"/><path id="waves" d="m13 8 4 4m0-4-4 4"/></svg><span>音效关</span></button></header>
-<section><div class="tally">已收集星星</div><output aria-live="polite">0</output><div class="stage"><button class="hero" aria-label="点击星球，收集一颗星星"><canvas width="840" height="590"></canvas></button></div><div class="hint"><span>✧</span> 点击星球，收集星光 <span>✧</span></div><p class="sub">每一次点击，都点亮一颗星星</p></section>
+<section><div class="tally">已收集星星</div><output aria-live="polite">0</output><div class="stage"><button class="hero" aria-label="点击星球，收集一颗星星"><canvas width="840" height="590"></canvas></button></div><div class="hint"><span>✧</span> 点击星球，收集星光 <span>✧</span></div><p id="note" aria-live="polite" hidden><small></small><span></span></p><p class="sub"><button class="recall" hidden>回看星光</button> <button class="recall" id="open-patterns" hidden>我的星座</button></p></section>
 <footer><div class="flabel">星球图鉴<small>左右滑动选择</small></div><div class="atlas-nav"><button id="prev" aria-label="向左选择">‹</button><span id="page" aria-live="polite">1 / 20</span><button id="next" aria-label="向右选择">›</button></div><div class="palette" role="group" aria-label="左右滑动选择星球"></div><div class="pname"></div></footer></main>
+<dialog id="memory" aria-labelledby="memory-name" aria-describedby="memory-number"><canvas width="420" height="295" aria-hidden="true"></canvas><h2 id="memory-name"></h2><p id="memory-number"></p></dialog>
+<dialog id="patterns" aria-labelledby="pattern-title"><h2 id="pattern-title">我的星座</h2>
+<select id="pattern-list" aria-label="选择星座"></select><canvas id="pattern-map" width="560" height="230" aria-label="这组星星的连线"></canvas>
+<form id="pattern-form"><label for="pattern-name">星座名字</label><input id="pattern-name" maxlength="24" required autocomplete="off" placeholder="给这组星光起个名字"><button type="submit">保存名字</button> <button type="button" id="close-patterns">返回星空</button></form></dialog>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -104,6 +119,12 @@ const orbitSystems=new Map([
 ]);
 for(const [number,system] of orbitSystems)worlds[number-1][0]=system.name;
 worlds[109].splice(1,4,'#ffa251','#e77c35','#bb5a28','#ffce84');
+const flightOrbits=new Map();
+function rememberOrbit(index,g,rx,ry){
+ if(flightOrbits.has(index))return;
+ const {a,b,c,d}=g.getTransform(),w=g.canvas.width,h=g.canvas.height;
+ flightOrbits.set(index,{xx:a*rx/w,xy:b*rx/h,yx:c*ry/w,yy:d*ry/h});
+}
 function illustratedPlanet(canvas,index){
  const g=canvas.getContext('2d'),[,light,mid,dark,high,originalPattern]=worlds[index];
  const system=orbitSystems.get(index+1),pattern=system?.surface??originalPattern;
@@ -119,6 +140,7 @@ function illustratedPlanet(canvas,index){
   if(system){
    system.tracks.forEach(([angle,rx,ry,phase],i)=>{
     g.save();g.rotate(angle*Math.PI/180);
+    if(!front&&i===0)rememberOrbit(index,g,rx,ry);
     g.beginPath();g.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:tau);
     g.strokeStyle=front?(i%2?mid:high):mid;
     g.lineWidth=i===0?2.8:2;g.stroke();
@@ -131,6 +153,7 @@ function illustratedPlanet(canvas,index){
    });
    return;
   }
+  if(!front)rememberOrbit(index,g,151,ringHeight);
   for(const [width,color] of [[8,dark],[5,light],[1.4,high]]){
    g.beginPath();g.ellipse(0,0,151,ringHeight,0,front?0:Math.PI,front?Math.PI:tau);
    g.lineWidth=width;g.strokeStyle=color;g.stroke();
@@ -294,6 +317,7 @@ function referenceIllustration(canvas,number){
  const ring=rings[number];
  function arc(front){
   const [angle,rx,ry,color,width]=ring;g.save();g.rotate(angle);
+  if(!front)rememberOrbit(number-1,g,rx,ry);
   g.beginPath();g.ellipse(0,0,rx,ry,0,front?0:Math.PI,front?Math.PI:tau);
   g.strokeStyle=color;g.lineWidth=width;g.stroke();g.restore();
  }
@@ -350,7 +374,7 @@ function planet(c,i){
  const g=c.getContext('2d'),[,light,mid,dark,high,kind]=worlds[i],r=rand(72+i*91);
  g.setTransform(c.width/420,0,0,c.height/295,0,0);g.clearRect(0,0,420,295);g.save();g.translate(210,147);g.rotate(i<6?-.25:(r()-.5)*.8);
  if(i>=6 && kind===2){for(const [x,y,size] of [[-130,-40,16],[127,37,10]]){g.beginPath();g.arc(x,y,size,0,7);g.fillStyle=mid;g.fill();g.beginPath();g.arc(x-4,y-4,size*.55,0,7);g.fillStyle=high;g.fill()}}
- function ring(front){g.beginPath();g.ellipse(0,0,177,31,0,front?0:Math.PI,front?Math.PI:2*Math.PI);g.strokeStyle=dark;g.lineWidth=12;g.stroke();g.strokeStyle=light;g.lineWidth=8;g.stroke();g.strokeStyle=high;g.lineWidth=2;g.stroke()}
+ function ring(front){if(!front)rememberOrbit(i,g,177,31);g.beginPath();g.ellipse(0,0,177,31,0,front?0:Math.PI,front?Math.PI:2*Math.PI);g.strokeStyle=dark;g.lineWidth=12;g.stroke();g.strokeStyle=light;g.lineWidth=8;g.stroke();g.strokeStyle=high;g.lineWidth=2;g.stroke()}
  if(kind===1||kind===2)ring(false);
  g.beginPath();g.arc(0,0,105,0,2*Math.PI);g.fillStyle=light;g.fill();g.save();g.clip();
  if(kind===3){for(let j=0;j<25;j++){let x=r()*220-110,y=r()*220-110,a=r()*16+3;g.fillStyle=mid;g.beginPath();g.ellipse(x,y,a,a*.78,-.4,0,7);g.fill();g.fillStyle=dark;g.beginPath();g.ellipse(x,y-2,a*.72,a*.46,-.4,0,7);g.fill()}}
@@ -362,10 +386,56 @@ function planet(c,i){
  if(kind===1||kind===2)ring(true);g.restore();
 }
 let chosen=0,count=0;try{let saved=Number(localStorage.getItem('orbit-stars-v1'));if(Number.isSafeInteger(saved)&&saved>0)count=saved}catch{}
+// Older saves contain only a count. Source IDs start with the first newly recorded star.
+let origins=[];
+try{
+ const saved=JSON.parse(localStorage.getItem('orbit-origins-v1'));
+ if(saved&&Number.isSafeInteger(saved.count)&&Array.isArray(saved.origins)&&saved.count>=saved.origins.length){
+  const newer=Math.max(0,count-saved.count);
+  count=Math.max(count,saved.count);
+  origins=saved.origins.concat(Array(Math.min(newer,1800)).fill(null)).slice(-1800);
+ }
+}catch{}
+function sourceOf(id){
+ const i=origins[id-count+origins.length];
+ return Number.isInteger(i)&&i>=0&&i<worlds.length?i:null;
+}
+function recordSource(i){
+ origins.push(i);if(origins.length>1800)origins.shift();
+ try{localStorage.setItem('orbit-origins-v1',JSON.stringify({count,origins}));localStorage.setItem('orbit-stars-v1',count)}catch{}
+}
 const out=$('output'),hero=$('.hero'),sky=$('.sky'),ctx=sky.getContext('2d'),choices=[],flights=[];
 out.value=count.toLocaleString();
 const strip=$('.palette');
-function choose(i){
+const journal=new Map([
+ [1,'从侧面看，琥珀色的环只剩一根金线。'],
+ [35,'最外侧的火舌先向前卷起，三道红光才从同一颗彗核上分开。'],
+ [38,'两束冰蓝色的尾光之间，能看见一条细细的黑夜。'],
+ [72,'小彗核落后半步，也拖着一截属于自己的金尾巴。'],
+ [84,'两条玫瑰色的尾带交错时，把一小块夜空编进了中间。'],
+ [110,'最小的月亮绕到背面时，橘色地表上掠过一个针尖大的影子。'],
+ [123,'深蓝的潮带里有几枚淡青的圆斑，像还未浮出水面的月亮。'],
+ [135,'彗核身后跟着几块青绿碎石。它们之间的黑色空隙，也成了尾巴的一部分。'],
+ [148,'橘色的尾光拐了两个急弯，留下了一道折在半空的闪电。'],
+ [200,'沿紫色尾巴往里看，最深处藏着一粒没被点亮的黑。']
+]);
+const note=$('#note');
+function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}
+const priorNotes=readLocal('orbit-read-notes-v1',[]);
+const firstSeen=new Set(Array.isArray(priorNotes)?priorNotes:[]);
+let noteTimer;
+function displayNote(i){
+ clearTimeout(noteTimer);
+ const line=journal.get(i+1);
+ note.hidden=!line;
+ if(!line)return;
+ $('#note small').textContent='观测手记 · '+worlds[i][0];
+ $('#note span').textContent=line;
+ noteTimer=setTimeout(()=>note.hidden=true,8200);
+}
+function choose(i,fromAtlas=false){
+ if(fromAtlas)displayNote(i);
  chosen=i;
  planet($('.hero canvas'),i);
  $('.pname').textContent=worlds[i][0];
@@ -379,11 +449,11 @@ function choose(i){
   strip.scrollLeft+=(card.left+card.right-viewport.left-viewport.right)/2;
  }
 }
-$('#prev').onclick=()=>choose(Math.max(0,chosen-1));
-$('#next').onclick=()=>choose(Math.min(worlds.length-1,chosen+1));
-worlds.forEach(([name],i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.className='spec';b.title=name;b.setAttribute('aria-label',name);c.width=210;c.height=148;planet(c,i);b.append(c);$('.palette').append(b);choices.push(b);b.onclick=()=>choose(i)});choose(109);
+$('#prev').onclick=()=>choose(Math.max(0,chosen-1),true);
+$('#next').onclick=()=>choose(Math.min(worlds.length-1,chosen+1),true);
+worlds.forEach(([name],i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.className='spec';b.title=name;b.setAttribute('aria-label',name);c.width=210;c.height=148;planet(c,i);b.append(c);$('.palette').append(b);choices.push(b);b.onclick=()=>choose(i,true)});choose(109);
 let w,h,base,stars=[],raf=0,muted=true,audio;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-function speck(x,y,size,alpha,cross){ctx.globalAlpha=alpha;ctx.fillStyle='#ffda8d';ctx.beginPath();if(cross){ctx.moveTo(x,y-size);ctx.quadraticCurveTo(x,y-1,x+size*.78,y);ctx.quadraticCurveTo(x+1,y,x,y+size);ctx.quadraticCurveTo(x,y+1,x-size*.78,y);ctx.quadraticCurveTo(x-1,y,x,y-size)}else ctx.arc(x,y,size,0,7);ctx.fill();ctx.globalAlpha=1}
+function speck(x,y,size,alpha,cross,color='#ffda8d'){ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();if(cross){ctx.moveTo(x,y-size);ctx.quadraticCurveTo(x,y-1,x+size*.78,y);ctx.quadraticCurveTo(x+1,y,x,y+size);ctx.quadraticCurveTo(x,y+1,x-size*.78,y);ctx.quadraticCurveTo(x-1,y,x,y-size)}else ctx.arc(x,y,size,0,7);ctx.fill();ctx.globalAlpha=1}
 // Mix the collection number before drawing coordinates so consecutive stars do not form stripes.
 function starRandom(id){
  let z=(id+1)>>>0;
@@ -405,7 +475,149 @@ function spot(id){
  const r=starRandom(id),[x,y]=skyPoint(r),glint=r()<.46;
  return {id,x:.015+.97*x,y,size:glint?1.5+3.5*r()**2:.7+1.4*r(),alpha:.48+.52*r(),glint};
 }
-function paintStar(s){speck(s.x*w,skyTop+s.y*skyDepth,s.size,s.alpha,s.glint)}
+const appearances=new Map(),landings=new Map();
+function appearance(index){
+ if(!appearances.has(index)){
+  const img=choices[index].firstChild;
+  const pixels=img.getContext('2d').getImageData(0,0,img.width,img.height).data;
+  let red=0,green=0,blue=0,weight=0;
+  for(let i=0;i<pixels.length;i+=20){
+   if(pixels[i+3]<180)continue;
+   const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];
+   const k=1+Math.max(r,g,b)-Math.min(r,g,b);
+   red+=k*r;green+=k*g;blue+=k*b;weight+=k;
+  }
+  const rgb=[red,green,blue].map(v=>Math.round(v/weight));
+  appearances.set(index,{rgb,color:'rgb('+rgb.join(',')+')'});
+ }
+ return appearances.get(index);
+}
+function paintStar(s,t){
+ const x=s.x*w,y=skyTop+s.y*skyDepth,index=sourceOf(s.id);
+ if(index===null){speck(x,y,s.size,s.alpha,s.glint);return}
+ const age=t-(landings.get(s.id)??-Infinity),mix=Math.min(1,Math.max(0,(age-160)/1440));
+ const {rgb,color}=appearance(index);
+ if(mix===1)landings.delete(s.id);
+ speck(x,y,s.size+3+4*(1-mix),.10+.10*(1-mix),false,color);
+ const tint=mix===1?'#ffda8d':'rgb('+rgb.map((v,i)=>Math.round(v+([255,218,141][i]-v)*mix)).join(',')+')';
+ speck(x,y,s.size+2*(1-mix),s.alpha,s.glint,tint);
+}
+const memory=$('#memory'),recall=$('.recall');
+function recordedStars(){return stars.filter(s=>sourceOf(s.id)!==null).sort((a,b)=>a.id-b.id)}
+function showMemory(id){
+ const index=sourceOf(id);if(index===null)return;
+ planet($('#memory canvas'),index);$('#memory-name').textContent=worlds[index][0];
+ $('#memory-number').textContent='第 '+(id+1)+' 颗星光';
+ if(!memory.open)memory.showModal();
+}
+recall.onclick=()=>{const last=recordedStars().at(-1);if(last)showMemory(last.id)};
+memory.addEventListener('click',()=>memory.close());
+$('main').addEventListener('click',e=>{
+ if(!e.detail||e.target.closest('button:not(.hero),select,header,footer'))return;
+ const rect=sky.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ let nearest=null,distance=18;
+ for(const star of stars){
+  if(sourceOf(star.id)===null)continue;
+  const d=Math.hypot(star.x*w-x,skyTop+star.y*skyDepth-y);
+  if(d<distance){nearest=star;distance=d}
+ }
+ const onLine=groupHit(x,y);
+ if(!nearest&&!onLine)return;
+ if(e.target.closest('.hero')){
+  const sprite=$('.hero canvas'),bounds=sprite.getBoundingClientRect();
+  const px=Math.floor((e.clientX-bounds.left)*sprite.width/bounds.width);
+  const py=Math.floor((e.clientY-bounds.top)*sprite.height/bounds.height);
+  if(sprite.getContext('2d').getImageData(px,py,1,1).data[3]>15)return;
+ }
+ e.stopPropagation();if(onLine)openGroup(litGroup);else showMemory(nearest.id);
+},true);
+// Membership is saved by collection ID. spot() reconstructs the original sky coordinates.
+const storedGroups=readLocal('orbit-constellations-v1',{});
+function validGroup(g){return g&&Array.isArray(g.ids)&&g.ids.length>=3&&g.ids.length<=5&&new Set(g.ids).size===g.ids.length&&g.ids.every(id=>Number.isSafeInteger(id)&&id>=0&&id<count)}
+const namedGroups=Array.isArray(storedGroups.named)?storedGroups.named.filter(g=>validGroup(g)&&typeof g.name==='string'):[];
+let pendingGroup=validGroup(storedGroups.pending)?storedGroups.pending:null;
+let litGroup=null,litAt=0,editingGroup=null;
+const panel=$('#patterns'),groupButton=$('#open-patterns');
+function saveGroups(){writeLocal('orbit-constellations-v1',{named:namedGroups,pending:pendingGroup})}
+function groupControls(){groupButton.hidden=!pendingGroup&&!namedGroups.length;groupButton.textContent=pendingGroup?'为星座命名':'我的星座'}
+groupControls();
+function lightGroup(group){
+ litGroup=group.ids.every(id=>id>=count-1800)?group:null;
+ litAt=performance.now();schedule();
+}
+function discoverGroup(star){
+ if(panel.open)return;
+ const previous=pendingGroup||namedGroups.at(-1);
+ if(previous&&star.id-Math.max(...previous.ids)<7)return;
+ const used=new Set(namedGroups.flatMap(g=>g.ids));
+ const range=Math.max(46,Math.min(130,w*.145));
+ const distance=(a,b)=>Math.hypot((a.x-b.x)*w,(a.y-b.y)*skyDepth);
+ const members=[star];
+ const nearby=stars.filter(s=>s.id!==star.id&&!used.has(s.id)&&distance(s,star)<range)
+  .sort((a,b)=>distance(a,star)-distance(b,star));
+ const limit=3+Math.floor(starRandom(star.id)()*3);
+ for(const next of nearby){
+  if(members.every(s=>distance(s,next)>13&&distance(s,next)<range*1.55))members.push(next);
+  if(members.length===limit)break;
+ }
+ if(members.length<3)return;
+ // Connect nearest neighbours in order, keeping the lines short.
+ const ordered=[members.shift()];
+ while(members.length){const last=ordered.at(-1);members.sort((a,b)=>distance(a,last)-distance(b,last));ordered.push(members.shift())}
+ pendingGroup={ids:ordered.map(s=>s.id),name:''};
+ saveGroups();groupControls();lightGroup(pendingGroup);
+}
+function vertices(group){return group.ids.map(id=>{const s=spot(id);return [s.x*w,skyTop+s.y*skyDepth]})}
+function lineStrip(g,points,alpha,width){
+ g.save();g.globalAlpha=alpha;g.lineWidth=width;g.strokeStyle='#edcb84';g.beginPath();
+ points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.restore();
+}
+function paintGroup(t){
+ if(!litGroup)return;
+ const age=Math.max(0,t-litAt);
+ if(age>=5200){litGroup=null;return}
+ const alpha=reduced.matches ? .48 : Math.min(1,age/450,(5200-age)/1300)*.65;
+ lineStrip(ctx,vertices(litGroup),alpha,1);
+}
+function groupHit(x,y){
+ if(!litGroup)return false;
+ const pts=vertices(litGroup);
+ return pts.slice(1).some(([bx,by],i)=>{
+  const [ax,ay]=pts[i],dx=bx-ax,dy=by-ay;
+  const u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));
+  return Math.hypot(x-ax-u*dx,y-ay-u*dy)<9;
+ });
+}
+function drawMap(group){
+ const c=$('#pattern-map'),g=c.getContext('2d'),pts=vertices(group);
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),left=Math.min(...xs),top=Math.min(...ys);
+ const width=Math.max(...xs)-left,height=Math.max(...ys)-top;
+ const scale=Math.min((c.width-72)/Math.max(width,1),(c.height-56)/Math.max(height,1));
+ const map=pts.map(([x,y])=>[(x-left-width/2)*scale+c.width/2,(y-top-height/2)*scale+c.height/2]);
+ g.clearRect(0,0,c.width,c.height);lineStrip(g,map,.68,1.8);
+ for(const [x,y] of map){g.beginPath();g.arc(x,y,4.5,0,2*Math.PI);g.fillStyle='#ffe0a0';g.fill()}
+}
+function openGroup(group){
+ if(!group)return;
+ editingGroup=group;
+ const items=[...(pendingGroup?[pendingGroup]:[]),...namedGroups.slice().reverse()];
+ const list=$('#pattern-list');list.replaceChildren();
+ for(const [i,g] of items.entries()){const opt=new Option(g.name||'新发现的星座',String(i));list.add(opt)}
+ list.value=String(items.indexOf(group));list.hidden=items.length<2;
+ list.onchange=()=>openGroup(items[Number(list.value)]);
+ $('#pattern-title').textContent=group.name||'为这组星光命名';$('#pattern-name').value=group.name||'';
+ drawMap(group);
+ if(!panel.open)panel.showModal();
+}
+groupButton.onclick=()=>openGroup(pendingGroup||namedGroups.at(-1));
+$('#close-patterns').onclick=()=>panel.close();
+$('#pattern-form').onsubmit=e=>{
+ e.preventDefault();const input=$('#pattern-name'),name=input.value.trim();
+ if(!name){input.value='';input.reportValidity();return}
+ editingGroup.name=name;
+ if(editingGroup===pendingGroup){namedGroups.push(editingGroup);pendingGroup=null}
+ saveGroups();groupControls();panel.close();lightGroup(editingGroup);
+};
 function resize(){
  w=sky.clientWidth;h=sky.clientHeight;
  const origin=sky.getBoundingClientRect(),stage=$('.stage').getBoundingClientRect();
@@ -419,21 +631,23 @@ function resize(){
   speck(x*w,skyTop+y*(skyBottom-skyTop),glint?2+r()*3:.35+r()**2*1.2,.18+r()*.6,glint);
  }
  base.getContext('2d').drawImage(sky,0,0);
- const airborne=new Set(flights.map(f=>f.end.id));stars=[];
+ const airborne=new Set(flights.filter(f=>!f.landed).map(f=>f.end.id));stars=[];
  for(let id=Math.max(0,count-1800);id<count;id++)if(!airborne.has(id))stars.push(spot(id));
  schedule();
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
 function launch(box,origin,end,img){
+ const index=sourceOf(end.id),comet=cometNumbers.has(index+1),orbit=flightOrbits.get(index);
  const r=Math.random,startX=(box.left-origin.left+box.width*(.44+.12*r()))/w;
  const startY=(box.top-origin.top+box.height*(.46+.08*r())-skyTop)/skyDepth;
  const sway=Math.min(.24,145/w),side=(r()<.5?-1:1)*sway;
  // Control points are in sky coordinates so a resize carries the entire flight with it.
  const boundX=x=>Math.max(.012,Math.min(.988,x));
- return {t:performance.now(),duration:880+900*r()+220*Math.abs(end.x-startX),end,img,
+ const duration=(880+900*r()+220*Math.abs(end.x-startX))*(comet ? .63 : 1.1);
+ return {t:performance.now(),duration,end,img,comet,orbit,color:appearance(index).color,
   startX,startY,ax:boundX(startX+side*(.28+.72*r())),ay:startY-.12-.38*r(),
   bx:boundX(end.x+(r()-.5)*2*sway),by:Math.max(.005,end.y+(r()-.54)*.46),
-  turn:(r()-.5)*1.3,scale:52+24*r()};
+  turn:(r()<.5?-1:1)*(.65+r()*.85),scale:52+24*r()};
 }
 function flightPoint(f,u){
  const v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u;
@@ -442,29 +656,48 @@ function flightPoint(f,u){
 }
 function draw(t){
  raf=0;ctx.clearRect(0,0,w,h);ctx.drawImage(base,0,0,w,h);
- for(const star of stars)paintStar(star);
+ paintGroup(t);
+ for(const star of stars)paintStar(star,t);
  for(let j=flights.length-1;j>=0;j--){
   const f=flights[j],p=Math.max(0,Math.min(1,(t-f.t)/f.duration));
-  if(p===1){
-   if(f.end.id>=count-1800){stars.push(f.end);paintStar(f.end)}
-   flights.splice(j,1);continue;
+  const elapsed=Math.max(0,t-f.t),linger=f.comet?360:0;
+  if(p===1&&!f.landed){
+   f.landed=true;
+   if(f.end.id>=count-1800){landings.set(f.end.id,t);stars.push(f.end);paintStar(f.end,t);discoverGroup(f.end)}
   }
+  if(elapsed>=f.duration+linger){flights.splice(j,1);continue}
   const u=1-(1-p)**1.45,[x,y]=flightPoint(f,u);
-  for(let a=1;a<=6;a++){
-   const past=Math.max(0,p-a*14/f.duration),[tx,ty]=flightPoint(f,1-(1-past)**1.45);
-   speck(tx,ty,1.9-a*.18,(.72-a*.075)*Math.min(1,p*15),a===2);
+  const steps=f.comet?18:6,spacing=f.comet?20:14;
+  for(let a=steps;a>0;a--){
+   const past=(elapsed-a*spacing)/f.duration;
+   if(past<0||past>=1)continue;
+   const [tx,ty]=flightPoint(f,1-(1-past)**1.45),strength=1-a/(steps+1);
+   speck(tx,ty,.6+strength*(f.comet?2.7:1.4),strength*.7,false,f.color);
   }
+  if(p===1)continue;
   const size=f.scale*(1-p)+4;
-  ctx.save();ctx.translate(x,y);ctx.rotate(f.turn*u);
-  ctx.drawImage(f.img,-size/2,-size*.35,size,size*.7);ctx.restore();
-  if(p>.78)speck(x,y,f.end.size,(p-.78)/.22*f.end.alpha,f.end.glint);
+  let angle=f.turn*u;
+  if(f.comet){
+   const [px,py]=flightPoint(f,Math.max(0,u-.018));
+   angle=Math.atan2(y-py,x-px)-Math.PI+.33;
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(f.orbit?angle*.25:angle);
+  ctx.drawImage(f.img,-size/2,-size*.35,size,size*.7);
+  if(f.orbit){
+   const phase=Math.PI*u,cos=Math.cos(phase),sin=Math.sin(phase),o=f.orbit;
+   speck(size*(o.xx*cos+o.yx*sin),size*.7*(o.xy*cos+o.yy*sin),Math.max(1,size*.041),.92,true,'#fff3b8');
+  }
+  ctx.restore();
+  if(p>.78)speck(x,y,f.end.size,(p-.78)/.22*f.end.alpha,f.end.glint,f.color);
  }
- if(flights.length)schedule();
+ recall.hidden=!stars.some(s=>sourceOf(s.id)!==null);
+ if(flights.length||landings.size||litGroup)schedule();
 }
-hero.onclick=()=>{const box=hero.getBoundingClientRect(),origin=sky.getBoundingClientRect(),end=spot(count++);out.value=count.toLocaleString();try{localStorage.setItem('orbit-stars-v1',count)}catch{}
+hero.onclick=()=>{const box=hero.getBoundingClientRect(),origin=sky.getBoundingClientRect(),end=spot(count++);recordSource(chosen);out.value=count.toLocaleString();
  const pop=document.createElement('b');pop.className='pop';pop.textContent='🪐 +1';pop.style.left=(box.left+box.width*.58+Math.random()*22)+'px';pop.style.top=(box.top+box.height*.28)+'px';document.body.append(pop);setTimeout(()=>pop.remove(),1100);
- if(count>1800)stars=stars.filter(s=>s.id>=count-1800);
- if(reduced.matches)stars.push(end);else flights.push(launch(box,origin,end,choices[chosen].firstChild));schedule();
+ if(count>1800){stars=stars.filter(s=>s.id>=count-1800);landings.delete(count-1801)}
+ if(journal.has(chosen+1)&&!firstSeen.has(chosen+1)){firstSeen.add(chosen+1);writeLocal('orbit-read-notes-v1',[...firstSeen]);displayNote(chosen)}
+ if(reduced.matches){stars.push(end);discoverGroup(end)}else flights.push(launch(box,origin,end,choices[chosen].firstChild));schedule();
  if(!muted&&audio){const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;osc.type='sine';osc.frequency.value=[523,659,784,988][count%4];gain.gain.setValueAtTime(.07,t);gain.gain.exponentialRampToValueAtTime(.001,t+.55);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(t+.56)}
  choose((chosen+1+Math.floor(Math.random()*(worlds.length-1)))%worlds.length)};
 $('.audio').onclick=async()=>{if(muted){try{audio??=new AudioContext();await audio.resume()}catch{return}}muted=!muted;$('.audio span').textContent=muted?'音效关':'音效开';$('.audio').setAttribute('aria-pressed',String(!muted));$('#waves').setAttribute('d',muted?'m13 8 4 4m0-4-4 4':'M12 7q3 3 0 6m2-9q6 6 0 12')};
