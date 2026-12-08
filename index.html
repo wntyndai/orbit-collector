@@ -13,9 +13,16 @@
 }
 </style>
 <style>
-.palette{display:flex;gap:8px;flex:1;max-width:640px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#8a6b3d #12110e;padding:4px 3px 8px}
-.spec{flex:0 0 56px;width:56px;scroll-snap-align:center}
-@media(max-width:960px){.palette{order:4;flex:0 0 100%;max-width:none}}
+main{grid-template-columns:minmax(0,1fr)}
+footer{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto}
+.palette{display:flex;min-width:0;width:100%;max-width:none;justify-content:flex-start;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8a6b3d #12110e;padding:4px 3px 8px}
+.spec{flex:0 0 56px;width:56px}
+.pname{margin:0}
+@media(max-width:960px){
+ footer{grid-template-columns:auto minmax(0,1fr) auto}
+ .palette{grid-column:1/-1;grid-row:2}
+ .pname{justify-self:end}
+}
 @media(max-width:540px){.palette{gap:6px}.spec{flex-basis:54px;width:54px;height:42px}}
 </style>
 <main><canvas class="sky" aria-hidden="true"></canvas>
@@ -356,17 +363,24 @@ function planet(c,i){
 }
 let chosen=0,count=0;try{let saved=Number(localStorage.getItem('orbit-stars-v1'));if(Number.isSafeInteger(saved)&&saved>0)count=saved}catch{}
 const out=$('output'),hero=$('.hero'),sky=$('.sky'),ctx=sky.getContext('2d'),choices=[],flights=[];
-const pageSize=10,totalPages=Math.ceil(worlds.length/pageSize);
-let pageIndex=0;
-function showPage(page){
- pageIndex=Math.max(0,Math.min(totalPages-1,page));
- $('#page').textContent=(pageIndex+1)+' / '+totalPages;
- $('#prev').disabled=pageIndex===0;$('#next').disabled=pageIndex===totalPages-1;
- const target=choices[pageIndex*pageSize];
- if(target)target.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+out.value=count.toLocaleString();
+const strip=$('.palette');
+function choose(i){
+ chosen=i;
+ planet($('.hero canvas'),i);
+ $('.pname').textContent=worlds[i][0];
+ $('#page').textContent=(i+1)+' / '+worlds.length;
+ $('#prev').disabled=i===0;
+ $('#next').disabled=i===worlds.length-1;
+ choices.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ const card=choices[i].getBoundingClientRect();
+ const viewport=strip.getBoundingClientRect();
+ if(card.left<viewport.left||card.right>viewport.right){
+  strip.scrollLeft+=(card.left+card.right-viewport.left-viewport.right)/2;
+ }
 }
-$('#prev').onclick=()=>showPage(pageIndex-1);$('#next').onclick=()=>showPage(pageIndex+1);
-out.value=count.toLocaleString();function choose(i){chosen=i;planet($('.hero canvas'),i);$('.pname').textContent=worlds[i][0];choices.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));showPage(Math.floor(i/pageSize))}
+$('#prev').onclick=()=>choose(Math.max(0,chosen-1));
+$('#next').onclick=()=>choose(Math.min(worlds.length-1,chosen+1));
 worlds.forEach(([name],i)=>{const b=document.createElement('button'),c=document.createElement('canvas');b.className='spec';b.title=name;b.setAttribute('aria-label',name);c.width=210;c.height=148;planet(c,i);b.append(c);$('.palette').append(b);choices.push(b);b.onclick=()=>choose(i)});choose(109);
 let w,h,base,stars=[],raf=0,muted=true,audio;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function speck(x,y,size,alpha,cross){ctx.globalAlpha=alpha;ctx.fillStyle='#ffda8d';ctx.beginPath();if(cross){ctx.moveTo(x,y-size);ctx.quadraticCurveTo(x,y-1,x+size*.78,y);ctx.quadraticCurveTo(x+1,y,x,y+size);ctx.quadraticCurveTo(x,y+1,x-size*.78,y);ctx.quadraticCurveTo(x-1,y,x,y-size)}else ctx.arc(x,y,size,0,7);ctx.fill();ctx.globalAlpha=1}
